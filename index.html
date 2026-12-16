@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carthus: táctica por turnos</title>
+<meta name="description" content="Táctica por turnos entre cinco facciones en una ciudad que la selva está reclamando. Descarga gratis la alpha.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fuego-games.github.io/carthus-releases/">
+<meta property="og:title" content="Carthus: táctica por turnos">
+<meta property="og:description" content="La selva reclama la ciudad. Cinco facciones pelean por lo que queda. Juega gratis en Mac.">
+<meta property="og:image" content="https://fuego-games.github.io/carthus-releases/media/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/logo-nav.png">
+</head>
+<body>
+<nav>
+  <a class="marca" href="#inicio"><img src="media/logo-nav.png" alt="Carthus, ir al inicio"></a>
+  <a href="#facciones">Facciones</a>
+  <a href="#batalla">La batalla</a>
+  <a class="nav-dl" href="#descargar">Descargar</a>
+</nav>
+
+<header class="hero" id="inicio">
+  <video class="hero-video" autoplay muted loop playsinline poster="media/poster.jpg" aria-hidden="true"><source src="media/partida.mp4" type="video/mp4"></video>
+  <canvas id="esporas" aria-hidden="true"></canvas>
+  <h1 class="titulo"><img src="media/logo.png" alt="Carthus" width="825" height="578"></h1>
+  <div class="tropa" aria-hidden="true">
+    <img class="h h1" data-depth="10" src="media/euila.webp" alt="">
+    <img class="h h2" data-depth="18" src="media/stewmart.webp" alt="">
+    <img class="h h3" data-depth="28" src="media/vincent.webp" alt="">
+    <img class="h h4" data-depth="18" src="media/evathy.webp" alt="">
+    <img class="h h5" data-depth="10" src="media/horah.webp" alt="">
+  </div>
+  <div class="hero-pie">
+    <p>La selva reclama la ciudad.<br> Cinco facciones pelean por lo que queda.</p>
+    <a class="jugar" data-dl href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-mac.zip"><span>Jugar gratis</span><small data-info>Alpha para Mac</small></a>
+  </div>
+</header>
+
+<section class="facciones" id="facciones" aria-label="Facciones">
+  <div class="escenarios" aria-hidden="true"></div>
+  <img class="campeon" alt="">
+  <div class="ficha" aria-live="polite">
+    <h2></h2>
+    <p class="lema"></p>
+    <p class="texto"></p>
+    <ul></ul>
+  </div>
+  <div class="selector" role="tablist" aria-label="Elige facción"></div>
+</section>
+
+<section class="batalla" id="batalla">
+  <h2>Cada casilla cuenta</h2>
+  <figure><img src="media/hud.jpg" alt="Una partida de Carthus: tablero por casillas, barra de acciones y marcador" width="1920" height="1080" loading="lazy"></figure>
+  <div class="reglas">
+    <article><h3>La cobertura se rompe</h3><p>Cajas, muros y puestos bajan la puntería del rival, hasta que los tiros fallados los destrozan.</p></article>
+    <article><h3>Toma las azoteas</h3><p>Las unidades ligeras entran por la puerta y disparan desde arriba.</p></article>
+    <article><h3>Seis rondas</h3><p>Gana quien sume más puntos en el centro y los laterales, o quien acabe con el ejército rival.</p></article>
+  </div>
+</section>
+
+<section class="amigo">
+  <h2>Reta a un amigo</h2>
+  <p>Crea una sala, pásale el código y cada quien arma su ejército. También puedes jugar contra la IA o una campaña de tres partidas.</p>
+</section>
+
+<section class="descargar" id="descargar">
+  <h2>Entra a Carthus</h2>
+  <a class="jugar" data-dl href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-mac.zip"><span>Jugar gratis</span><small data-info>Alpha para Mac</small></a>
+  <ol>
+    <li><b>Descarga y abre</b> Carthus-mac.zip.</li>
+    <li><b>Arrastra Carthus</b> a tu carpeta Aplicaciones.</li>
+    <li><b>La primera vez</b>, si macOS lo bloquea, ve a Ajustes del Sistema, Privacidad y seguridad, y pulsa Abrir igualmente.</li>
+  </ol>
+</section>
+
+<footer>Carthus, un juego de Fuego Games. En desarrollo: lo que ves puede cambiar.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

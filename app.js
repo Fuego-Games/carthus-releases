@@ -1,0 +1,90 @@
+const FACCIONES = [
+  { id: 'vincent', fondo: 'rojo', color: '#e0432c', nombre: 'Ejército Rojo', corto: 'Ejército Rojo', lema: 'Pocos, caros y disciplinados', texto: 'La élite de vapor pelea en formación y manda sobre el terreno.', rasgos: ['Disciplina en formación', 'Extractores de Ryzin', 'Bengalas'] },
+  { id: 'horah', fondo: 'skedii', color: '#6fd23f', nombre: 'Skedii', corto: 'Skedii', lema: 'La selva pelea contigo', texto: 'Una horda barata y numerosa que golpea desde donde no la esperas.', rasgos: ['Emboscadas', 'Minas', 'Velos de esporas'] },
+  { id: 'euila', fondo: 'thatrax', color: '#a95cf0', nombre: "Tha'trax", corto: "Tha'trax", lema: 'El enjambre no deja sobras', texto: 'Pocas unidades, muy fuertes, y solo cuerpo a cuerpo.', rasgos: ['Marcan con ácido', 'Saltan sobre la presa', 'Devoran a los caídos'] },
+  { id: 'evathy', fondo: 'famigor', color: '#2fc9dc', nombre: 'Famigor', corto: 'Famigor', lema: 'Quema Ryzin, paga el precio', texto: 'Las brujas queman sus dosis para potenciar cada acción. Si queman demasiado, se cristalizan.', rasgos: ['Tiradoras frágiles', 'Una cazadora rápida', 'El Concejo aguanta'] },
+  { id: 'stewmart', fondo: 'mancha', color: '#eba72e', nombre: 'La Mancha Negra', corto: 'Mancha Negra', lema: 'Lo tuyo es botín', texto: 'Piratas del aire: muchos, baratos y con pólvora de sobra.', rasgos: ['Roban a sus rivales', 'Gólem de roca', 'Un velero que vuela'] },
+];
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const zona = $('.facciones'), escenarios = $('.escenarios'), selector = $('.selector'), campeon = $('.campeon'), ficha = $('.ficha');
+let actual = -1;
+
+function elegir(i) {
+  if (i === actual) return;
+  actual = i;
+  const f = FACCIONES[i];
+  zona.style.setProperty('--f', f.color);
+  [...escenarios.children].forEach((e, k) => e.classList.toggle('activo', k === i));
+  [...selector.children].forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
+  campeon.src = `media/${f.id}.webp`; campeon.alt = `Héroe de ${f.nombre}`;
+  ficha.querySelector('h2').textContent = f.nombre;
+  ficha.querySelector('.lema').textContent = f.lema;
+  ficha.querySelector('.texto').textContent = f.texto;
+  ficha.querySelector('ul').replaceChildren(...f.rasgos.map(r => Object.assign(document.createElement('li'), { textContent: r })));
+  if (window.gsap && !quieto) {
+    gsap.fromTo(campeon, { x: 90, opacity: 0, filter: 'brightness(3)' }, { x: 0, opacity: 1, filter: 'brightness(1)', duration: .55, ease: 'power3.out', clearProps: 'filter', overwrite: true });
+    gsap.fromTo(ficha.children, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: .45, stagger: .05, ease: 'power3.out', overwrite: true });
+  }
+}
+FACCIONES.forEach((f, i) => {
+  const fondo = document.createElement('div'); fondo.style.backgroundImage = `url(media/${f.fondo}.jpg)`; escenarios.append(fondo);
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: f.corto });
+  b.setAttribute('role', 'tab'); b.addEventListener('click', () => elegir(i)); selector.append(b);
+});
+selector.addEventListener('keydown', e => {
+  const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!paso) return;
+  elegir((actual + paso + FACCIONES.length) % FACCIONES.length); selector.children[actual].focus();
+});
+elegir(0);
+
+// Sin versión publicada el enlace daría error: el botón lo dice en su lugar.
+const botones = [...document.querySelectorAll('[data-dl]')];
+const poner = (texto, info, href) => botones.forEach(b => {
+  b.querySelector('span').textContent = texto; b.querySelector('small').textContent = info;
+  if (href) b.href = href; else { b.removeAttribute('href'); b.setAttribute('aria-disabled', 'true'); }
+});
+fetch('https://api.github.com/repos/Fuego-Games/carthus-releases/releases/latest').then(async r => {
+  if (r.status === 404) return poner('Muy pronto', 'La alpha aún no está publicada');
+  if (!r.ok) return;
+  const v = await r.json();
+  const mac = v.assets.find(a => a.name === 'Carthus-mac.zip'), win = v.assets.find(a => a.name === 'Carthus-windows.zip');
+  const file = win && navigator.userAgent.includes('Windows') ? win : mac;
+  if (file) poner('Jugar gratis', `Alpha ${v.tag_name.slice(1)} para ${file === win ? 'Windows' : 'Mac'}, ${Math.round(file.size / 1048576)} MB`, file.browser_download_url);
+}).catch(() => {});
+
+if (window.gsap && !quieto) {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.timeline({ defaults: { ease: 'power4.out' } })
+    .from('.titulo img', { yPercent: 35, opacity: 0, duration: 1.2 })
+    .from('.h', { y: 220, opacity: 0, duration: 1, stagger: { each: .09, from: 'center' } }, '-=.8')
+    .from('.hero-pie > *', { y: 40, opacity: 0, duration: .7, stagger: .1 }, '-=.5');
+  const salida = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
+  gsap.to('.titulo', { yPercent: -12, ease: 'none', scrollTrigger: salida });   // sube: bajarlo taparía a la tropa
+  // Agrandar y seguir al cursor saca de la pantalla a los héroes de los lados en un teléfono.
+  const escritorio = matchMedia('(min-width: 821px)').matches;
+  if (escritorio) gsap.to('.tropa', { yPercent: 4, ease: 'none', scrollTrigger: salida });
+  gsap.from('.batalla figure img', { rotateX: 22, scale: .86, ease: 'none', scrollTrigger: { trigger: '.batalla figure', start: 'top bottom', end: 'center 55%', scrub: true } });
+
+  // El cursor mueve la tropa en capas.
+  const capas = [...document.querySelectorAll('.h')].map(el => [gsap.quickTo(el, 'x', { duration: .8, ease: 'power3' }), +el.dataset.depth]);
+  $('.hero').addEventListener('pointermove', e => { if (!escritorio || e.pointerType !== 'mouse') return; const d = e.clientX / innerWidth - .5; capas.forEach(([mover, p]) => mover(-d * p * 2)); });
+
+  // Esporas de Ryzin flotando, solo mientras la portada está a la vista.
+  const lienzo = $('#esporas'), c = lienzo.getContext('2d');
+  const medir = () => { lienzo.width = lienzo.clientWidth; lienzo.height = lienzo.clientHeight; };
+  medir(); addEventListener('resize', medir);
+  const esporas = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2.4 + .6, v: Math.random() * .0009 + .0003, f: Math.random() * 6 }));
+  let visible = true;
+  new IntersectionObserver(([en]) => visible = en.isIntersecting).observe($('.hero'));
+  gsap.ticker.add(t => {
+    if (!visible) return;
+    c.clearRect(0, 0, lienzo.width, lienzo.height);
+    c.shadowColor = '#46b4ff'; c.shadowBlur = 12; c.fillStyle = '#c4e6ff';
+    for (const e of esporas) {
+      e.y -= e.v; if (e.y < -.02) { e.y = 1.02; e.x = Math.random(); }
+      c.globalAlpha = .35 + .35 * Math.sin(t * 2 + e.f);
+      c.beginPath(); c.arc(e.x * lienzo.width + Math.sin(t + e.f) * 14, e.y * lienzo.height, e.r, 0, 7); c.fill();
+    }
+  });
+}
