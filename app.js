@@ -49,8 +49,14 @@ fetch('https://api.github.com/repos/Fuego-Games/carthus-releases/releases/latest
   if (!r.ok) return;
   const v = await r.json();
   const mac = v.assets.find(a => a.name === 'Carthus-mac.zip'), win = v.assets.find(a => a.name === 'Carthus-windows.zip');
+  const nombre = f => f === win ? 'Windows' : 'Mac', megas = f => Math.round(f.size / 1048576);
   const file = win && navigator.userAgent.includes('Windows') ? win : mac;
-  if (file) poner('Jugar gratis', `Alpha ${v.tag_name.slice(1)} para ${file === win ? 'Windows' : 'Mac'}, ${Math.round(file.size / 1048576)} MB`, file.browser_download_url);
+  const otro = file === win ? mac : win;
+  if (file) poner('Jugar gratis', `Alpha ${v.tag_name.slice(1)} para ${nombre(file)}, ${megas(file)} MB`, file.browser_download_url);
+  // El segundo enlace solo aparece si esa versión trae el otro sistema.
+  document.querySelectorAll('.otra').forEach(a => {
+    a.hidden = !otro; if (otro) { a.href = otro.browser_download_url; a.textContent = `También para ${nombre(otro)}, ${megas(otro)} MB`; }
+  });
 }).catch(() => {});
 
 if (window.gsap && !quieto) {
@@ -70,21 +76,22 @@ if (window.gsap && !quieto) {
   const capas = [...document.querySelectorAll('.h')].map(el => [gsap.quickTo(el, 'x', { duration: .8, ease: 'power3' }), +el.dataset.depth]);
   $('.hero').addEventListener('pointermove', e => { if (!escritorio || e.pointerType !== 'mouse') return; const d = e.clientX / innerWidth - .5; capas.forEach(([mover, p]) => mover(-d * p * 2)); });
 
-  // Esporas de Ryzin flotando, solo mientras la portada está a la vista.
-  const lienzo = $('#esporas'), c = lienzo.getContext('2d');
-  const medir = () => { lienzo.width = lienzo.clientWidth; lienzo.height = lienzo.clientHeight; };
-  medir(); addEventListener('resize', medir);
-  const esporas = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2.4 + .6, v: Math.random() * .0009 + .0003, f: Math.random() * 6 }));
-  let visible = true;
-  new IntersectionObserver(([en]) => visible = en.isIntersecting).observe($('.hero'));
-  gsap.ticker.add(t => {
-    if (!visible) return;
-    c.clearRect(0, 0, lienzo.width, lienzo.height);
-    c.shadowColor = '#46b4ff'; c.shadowBlur = 12; c.fillStyle = '#c4e6ff';
-    for (const e of esporas) {
-      e.y -= e.v; if (e.y < -.02) { e.y = 1.02; e.x = Math.random(); }
-      c.globalAlpha = .35 + .35 * Math.sin(t * 2 + e.f);
-      c.beginPath(); c.arc(e.x * lienzo.width + Math.sin(t + e.f) * 14, e.y * lienzo.height, e.r, 0, 7); c.fill();
-    }
-  });
 }
+
+// Carrusel de facciones: flechas a los lados y deslizar con el dedo.
+const mover = paso => elegir((actual + paso + FACCIONES.length) % FACCIONES.length);
+$('.previa').addEventListener('click', () => mover(-1));
+$('.siguiente').addEventListener('click', () => mover(1));
+let toque = null;
+zona.addEventListener('touchstart', e => { toque = e.touches[0]; }, { passive: true });
+zona.addEventListener('touchend', e => {
+  const fin = e.changedTouches[0], dx = fin.clientX - toque.clientX;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(fin.clientY - toque.clientY)) mover(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+// La barra es transparente sobre la portada y se vuelve sólida al bajar.
+const barra = $('.barra'), sombrear = () => barra.classList.toggle('solida', scrollY > 40);
+addEventListener('scroll', sombrear, { passive: true }); sombrear();
+
+const fondo = $('.fondo-partida');
+if (!quieto) new IntersectionObserver(([e]) => e.isIntersecting ? fondo.play().catch(() => {}) : fondo.pause()).observe($('.amigo'));
