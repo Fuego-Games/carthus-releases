@@ -11,13 +11,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fuego-games.github.io/carthus-releases/">
 <meta property="og:title" content="Carthus: táctica por turnos">
-<meta property="og:description" content="La selva reclama la ciudad. Cinco facciones pelean por lo que queda. Juega gratis en Mac.">
+<meta property="og:description" content="La selva reclama la ciudad. Cinco facciones pelean por lo que queda. Juega gratis en Windows y Mac.">
 <meta property="og:image" content="https://fuego-games.github.io/carthus-releases/media/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="media/logo-nav.png">
 </head>
 <body>
-<nav>
+<nav class="barra">
   <a class="marca" href="#inicio"><img src="media/logo-nav.png" alt="Carthus, ir al inicio"></a>
   <a href="#facciones">Facciones</a>
   <a href="#batalla">La batalla</a>
@@ -26,7 +26,6 @@
 
 <header class="hero" id="inicio">
   <video class="hero-video" autoplay muted loop playsinline poster="media/poster.jpg" aria-hidden="true"><source src="media/partida.mp4" type="video/mp4"></video>
-  <canvas id="esporas" aria-hidden="true"></canvas>
   <h1 class="titulo"><img src="media/logo.png" alt="Carthus" width="825" height="578"></h1>
   <div class="tropa" aria-hidden="true">
     <img class="h h1" data-depth="10" src="media/euila.webp" alt="">
@@ -37,9 +36,15 @@
   </div>
   <div class="hero-pie">
     <p>La selva reclama la ciudad.<br> Cinco facciones pelean por lo que queda.</p>
-    <a class="jugar" data-dl href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-mac.zip"><span>Jugar gratis</span><small data-info>Alpha para Mac</small></a>
+    <div class="descarga"><a class="jugar" data-dl href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-mac.zip"><span>Jugar gratis</span><small data-info>Alpha para Mac</small></a><a class="otra" href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-windows.zip">También para Windows</a></div>
   </div>
 </header>
+
+<div class="tarjetas">
+  <a href="#facciones"><img src="media/skedii.jpg" alt=""><strong>Cinco facciones</strong><span>Elige con quién peleas</span></a>
+  <a href="#batalla"><img src="media/hud.jpg" alt=""><strong>La batalla</strong><span>Cobertura, azoteas y seis rondas</span></a>
+  <a href="#amigo"><img src="media/poster.jpg" alt=""><strong>Reta a un amigo</strong><span>Crea una sala y pasa el código</span></a>
+</div>
 
 <section class="facciones" id="facciones" aria-label="Facciones">
   <div class="escenarios" aria-hidden="true"></div>
@@ -50,6 +55,8 @@
     <p class="texto"></p>
     <ul></ul>
   </div>
+  <button type="button" class="paso previa" aria-label="Facción anterior"></button>
+  <button type="button" class="paso siguiente" aria-label="Facción siguiente"></button>
   <div class="selector" role="tablist" aria-label="Elige facción"></div>
 </section>
 
@@ -63,19 +70,27 @@
   </div>
 </section>
 
-<section class="amigo">
+<section class="amigo" id="amigo">
+  <video class="fondo-partida" muted loop playsinline preload="none" aria-hidden="true"><source src="media/partida.mp4" type="video/mp4"></video>
   <h2>Reta a un amigo</h2>
   <p>Crea una sala, pásale el código y cada quien arma su ejército. También puedes jugar contra la IA o una campaña de tres partidas.</p>
 </section>
 
 <section class="descargar" id="descargar">
   <h2>Entra a Carthus</h2>
-  <a class="jugar" data-dl href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-mac.zip"><span>Jugar gratis</span><small data-info>Alpha para Mac</small></a>
-  <ol>
-    <li><b>Descarga y abre</b> Carthus-mac.zip.</li>
-    <li><b>Arrastra Carthus</b> a tu carpeta Aplicaciones.</li>
-    <li><b>La primera vez</b>, si macOS lo bloquea, ve a Ajustes del Sistema, Privacidad y seguridad, y pulsa Abrir igualmente.</li>
-  </ol>
+  <div class="descarga"><a class="jugar" data-dl href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-mac.zip"><span>Jugar gratis</span><small data-info>Alpha para Mac</small></a><a class="otra" href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-windows.zip">También para Windows</a></div>
+  <div class="pasos">
+    <div><h3>En Mac</h3><ol>
+      <li><b>Descarga y abre</b> Carthus-mac.zip.</li>
+      <li><b>Arrastra Carthus</b> a tu carpeta Aplicaciones.</li>
+      <li><b>La primera vez</b>, si macOS lo bloquea, ve a Ajustes del Sistema, Privacidad y seguridad, y pulsa Abrir igualmente.</li>
+    </ol></div>
+    <div><h3>En Windows</h3><ol>
+      <li><b>Descarga</b> Carthus-windows.zip, haz clic derecho y elige Extraer todo.</li>
+      <li><b>Abre Carthus.exe</b> dentro de esa carpeta. Déjala en un lugar tuyo, como Documentos.</li>
+      <li><b>La primera vez</b>, si Windows lo frena, pulsa Más información y luego Ejecutar de todas formas.</li>
+    </ol></div>
+  </div>
 </section>
 
 <footer>Carthus, un juego de Fuego Games. En desarrollo: lo que ves puede cambiar.</footer>
