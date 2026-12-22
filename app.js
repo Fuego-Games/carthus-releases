@@ -17,8 +17,9 @@ function elegir(i) {
   zona.style.setProperty('--f', f.color);
   [...escenarios.children].forEach((e, k) => e.classList.toggle('activo', k === i));
   [...selector.children].forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
-  campeon.src = `media/${f.id}.webp`; campeon.alt = `Héroe de ${f.nombre}`;
-  ficha.querySelector('h2').textContent = f.nombre;
+  campeon.src = `media/pose-${f.id}.webp`; campeon.alt = `Héroe de ${f.nombre}`;
+  ficha.querySelector('.emblema').src = `media/icono-${f.fondo}.webp`;
+  ficha.querySelector('h2 span').textContent = f.nombre;
   ficha.querySelector('.lema').textContent = f.lema;
   ficha.querySelector('.texto').textContent = f.texto;
   ficha.querySelector('ul').replaceChildren(...f.rasgos.map(r => Object.assign(document.createElement('li'), { textContent: r })));
@@ -30,6 +31,7 @@ function elegir(i) {
 FACCIONES.forEach((f, i) => {
   const fondo = document.createElement('div'); fondo.style.backgroundImage = `url(media/${f.fondo}.jpg)`; escenarios.append(fondo);
   const b = Object.assign(document.createElement('button'), { type: 'button', textContent: f.corto });
+  b.prepend(Object.assign(new Image(), { src: `media/icono-${f.fondo}.webp`, alt: '' }));
   b.setAttribute('role', 'tab'); b.addEventListener('click', () => elegir(i)); selector.append(b);
 });
 selector.addEventListener('keydown', e => {
