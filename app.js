@@ -7,38 +7,77 @@ const FACCIONES = [
 ];
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
-const zona = $('.facciones'), escenarios = $('.escenarios'), selector = $('.selector'), campeon = $('.campeon'), ficha = $('.ficha');
-let actual = -1;
+const crear = (tag, props) => Object.assign(document.createElement(tag), props);
 
-function elegir(i) {
-  if (i === actual) return;
-  actual = i;
+// Pantalla del juego: cada pestaña cambia lo que se ve.
+const TOMAS = [
+  ['Partida', null, 'Turnos sobre un tablero vivo: muévete, cúbrete y pelea por los puntos.'],
+  ['HUD nuevo', 'hud-4', 'Retrato, órdenes, especiales y escuadra en una sola consola de latón.'],
+  ['Apunta', 'apuntar', 'Antes de disparar ves la línea de tiro y la probabilidad de acertar.'],
+  ['Despliega', 'despliegue', 'Coloca tu ejército antes de la primera ronda.'],
+  ['Famigor', 'hud-2', 'Las brujas y el Caldero Andante.'],
+  ['Mancha Negra', 'hud-3', 'Piratas, gólems y un velero que vuela.'],
+  ['Skedii', 'hud-5', 'Exploradores, guerrilleros y la selva.'],
+];
+const toma = $('.toma'), clip = $('.toma-video'), pestanas = $('.pestanas');
+let visible = false;
+const mostrar = i => {
+  const [, img, detalle] = TOMAS[i];
+  clip.hidden = !!img; toma.hidden = !img; $('.detalle').textContent = detalle;
+  if (img) { clip.pause(); toma.src = `media/juego/${img}.jpg`; toma.alt = detalle; } else if (visible && !quieto) clip.play().catch(() => {});
+  [...pestanas.children].forEach((b, k) => b.setAttribute('aria-selected', k === i));
+};
+TOMAS.forEach(([nombre], i) => { const b = crear('button', { type: 'button', textContent: nombre }); b.setAttribute('role', 'tab'); b.onclick = () => mostrar(i); pestanas.append(b); });
+clip.controls = quieto;
+mostrar(0);
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !clip.hidden && !quieto) clip.play().catch(() => {}); else clip.pause(); }).observe($('.monitor'));
+
+// Selección de ejército: facción, unidad y su modelo, que gira.
+const zona = $('.ejercito'), selector = $('.selector'), plantel = $('.plantel'), modelo = $('.modelo');
+let vista = 0, quietoHasta = 0;
+const girar = v => { vista = ((v % 24) + 24) % 24; modelo.style.backgroundPosition = `${(vista % 6) * 20}% ${Math.floor(vista / 6) * 100 / 3}%`; };
+function unidad(u) {
+  modelo.style.backgroundImage = `url(media/unidades/${u.id}.webp)`; modelo.setAttribute('aria-label', `Modelo 3D de ${u.nombre}`); girar(0);
+  modelo.classList.remove('entra'); void modelo.offsetWidth; modelo.classList.add('entra');
+  $('.unidad h4').textContent = u.nombre; $('.coste').textContent = `${u.coste} puntos de ejército`; $('.arma').textContent = u.arma || '';
+  $('.unidad dl').replaceChildren(...[['Vida', u.vida, 30], ['Armadura', u.armadura, 4], ['Puntería', u.punteria, 100], ['Movimiento', u.movimiento, 8]].flatMap(([n, v, max]) => {
+    const barra = crear('dd', { className: 'barrita' }); barra.append(crear('i', { style: `width:${Math.min(100, v / max * 100)}%` }));
+    return [crear('dt', { textContent: n }), barra, crear('dd', { textContent: n === 'Puntería' ? v + '%' : v })];
+  }));
+  [...plantel.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === u.id));
+}
+function faccion(i) {
   const f = FACCIONES[i];
   zona.style.setProperty('--f', f.color);
-  [...escenarios.children].forEach((e, k) => e.classList.toggle('activo', k === i));
-  [...selector.children].forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; });
-  campeon.src = `media/pose-${f.id}.webp`; campeon.alt = `Héroe de ${f.nombre}`;
-  ficha.querySelector('.emblema').src = `media/icono-${f.fondo}.webp`;
-  ficha.querySelector('h2 span').textContent = f.nombre;
-  ficha.querySelector('.lema').textContent = f.lema;
-  ficha.querySelector('.texto').textContent = f.texto;
-  ficha.querySelector('ul').replaceChildren(...f.rasgos.map(r => Object.assign(document.createElement('li'), { textContent: r })));
-  if (window.gsap && !quieto) {
-    gsap.fromTo(campeon, { x: 90, opacity: 0, filter: 'brightness(3)' }, { x: 0, opacity: 1, filter: 'brightness(1)', duration: .55, ease: 'power3.out', clearProps: 'filter', overwrite: true });
-    gsap.fromTo(ficha.children, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: .45, stagger: .05, ease: 'power3.out', overwrite: true });
-  }
+  [...selector.children].forEach((b, k) => b.setAttribute('aria-selected', k === i));
+  $('.escenario').src = `media/${f.fondo}.jpg`; $('.emblema').src = `media/icono-${f.fondo}.webp`;
+  $('.ficha h3 span').textContent = f.nombre; $('.lema').textContent = f.lema; $('.texto').textContent = f.texto;
+  const lista = UNIDADES[f.nombre];
+  plantel.replaceChildren(...lista.map(u => {
+    const b = crear('button', { type: 'button', onclick: () => unidad(u) }); b.dataset.id = u.id;
+    b.append(crear('img', { src: `media/unidades/${u.id}-mini.webp`, alt: '', loading: 'lazy' }), u.nombre); return b;
+  }));
+  unidad(lista.find(u => u.id === f.id) || lista[0]);
 }
 FACCIONES.forEach((f, i) => {
-  const fondo = document.createElement('div'); fondo.style.backgroundImage = `url(media/${f.fondo}.jpg)`; escenarios.append(fondo);
-  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: f.corto });
-  b.prepend(Object.assign(new Image(), { src: `media/icono-${f.fondo}.webp`, alt: '' }));
-  b.setAttribute('role', 'tab'); b.addEventListener('click', () => elegir(i)); selector.append(b);
+  const b = crear('button', { type: 'button', textContent: f.corto, onclick: () => faccion(i) });
+  b.prepend(crear('img', { src: `media/icono-${f.fondo}.webp`, alt: '' })); b.setAttribute('role', 'tab'); selector.append(b);
 });
-selector.addEventListener('keydown', e => {
-  const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!paso) return;
-  elegir((actual + paso + FACCIONES.length) % FACCIONES.length); selector.children[actual].focus();
-});
-elegir(0);
+faccion(0);
+let desde = null;
+modelo.addEventListener('pointerdown', e => { desde = [e.clientX, vista]; modelo.setPointerCapture(e.pointerId); });
+modelo.addEventListener('pointermove', e => { if (desde) girar(desde[1] + Math.round((e.clientX - desde[0]) / 14)); });
+['pointerup', 'pointercancel'].forEach(n => modelo.addEventListener(n, () => { desde = null; quietoHasta = Date.now() + 3000; }));
+modelo.addEventListener('keydown', e => { const p = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (p) { e.preventDefault(); girar(vista + p); quietoHasta = Date.now() + 3000; } });
+if (!quieto) setInterval(() => { if (!desde && Date.now() > quietoHasta) girar(vista + 1); }, 160);
+
+// La invasión avanza sola; los puntos saltan a una escena.
+const cuadros = [...document.querySelectorAll('.cuadros figure')], puntos = $('.puntos');
+let escena = 0, reloj;
+const ver = i => { escena = i; cuadros.forEach((c, k) => c.classList.toggle('activo', k === i)); [...puntos.children].forEach((b, k) => b.setAttribute('aria-current', k === i)); };
+const andar = () => { clearInterval(reloj); if (!quieto) reloj = setInterval(() => ver((escena + 1) % cuadros.length), 4000); };
+cuadros.forEach((_, i) => { const b = crear('button', { type: 'button', onclick: () => { ver(i); andar(); } }); b.setAttribute('aria-label', `Escena ${i + 1}`); puntos.append(b); });
+ver(0); andar();
 
 // Sin versión publicada el enlace daría error: el botón lo dice en su lugar.
 const botones = [...document.querySelectorAll('[data-dl]')];
@@ -72,40 +111,15 @@ if (window.gsap && !quieto) {
   // Agrandar y seguir al cursor saca de la pantalla a los héroes de los lados en un teléfono.
   const escritorio = matchMedia('(min-width: 821px)').matches;
   if (escritorio) gsap.to('.tropa', { yPercent: 4, ease: 'none', scrollTrigger: salida });
-  gsap.from('.batalla figure img', { rotateX: 22, scale: .86, ease: 'none', scrollTrigger: { trigger: '.batalla figure', start: 'top bottom', end: 'center 55%', scrub: true } });
-
   // El cursor mueve la tropa en capas.
   const capas = [...document.querySelectorAll('.h')].map(el => [gsap.quickTo(el, 'x', { duration: .8, ease: 'power3' }), +el.dataset.depth]);
   $('.hero').addEventListener('pointermove', e => { if (!escritorio || e.pointerType !== 'mouse') return; const d = e.clientX / innerWidth - .5; capas.forEach(([mover, p]) => mover(-d * p * 2)); });
 
 }
 
-// Carrusel de facciones: flechas a los lados y deslizar con el dedo.
-const mover = paso => elegir((actual + paso + FACCIONES.length) % FACCIONES.length);
-$('.previa').addEventListener('click', () => mover(-1));
-$('.siguiente').addEventListener('click', () => mover(1));
-let toque = null;
-zona.addEventListener('touchstart', e => { toque = e.touches[0]; }, { passive: true });
-zona.addEventListener('touchend', e => {
-  const fin = e.changedTouches[0], dx = fin.clientX - toque.clientX;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(fin.clientY - toque.clientY)) mover(dx < 0 ? 1 : -1);
-}, { passive: true });
-
 // La barra es transparente sobre la portada y se vuelve sólida al bajar.
 const barra = $('.barra'), sombrear = () => barra.classList.toggle('solida', scrollY > 40);
 addEventListener('scroll', sombrear, { passive: true }); sombrear();
-
-const fondo = $('.fondo-partida');
-if (!quieto) new IntersectionObserver(([e]) => e.isIntersecting ? fondo.play().catch(() => {}) : fondo.pause()).observe($('.amigo'));
-
-// La invasión: cada verso que llega al centro cambia la ilustración de fondo.
-const cuadros = [...document.querySelectorAll('.lienzo img')], versos = [...document.querySelectorAll('.verso')];
-const escena = i => cuadros.forEach((c, k) => c.classList.toggle('activo', k === i));
-const ojo = new IntersectionObserver(es => es.forEach(e => {
-  e.target.classList.toggle('activo', e.isIntersecting);
-  if (e.isIntersecting) escena(versos.indexOf(e.target));
-}), { rootMargin: '-45% 0px -45% 0px' });
-versos.forEach(v => ojo.observe(v)); escena(0);
 
 // Sala de videos: nada se descarga hasta que alguien pulsa.
 const pantalla = $('.pantalla'), cine = $('.cine'), grande = cine.querySelector('video');
