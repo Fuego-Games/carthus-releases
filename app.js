@@ -97,3 +97,26 @@ addEventListener('scroll', sombrear, { passive: true }); sombrear();
 
 const fondo = $('.fondo-partida');
 if (!quieto) new IntersectionObserver(([e]) => e.isIntersecting ? fondo.play().catch(() => {}) : fondo.pause()).observe($('.amigo'));
+
+// La invasión: cada verso que llega al centro cambia la ilustración de fondo.
+const cuadros = [...document.querySelectorAll('.lienzo img')], versos = [...document.querySelectorAll('.verso')];
+const escena = i => cuadros.forEach((c, k) => c.classList.toggle('activo', k === i));
+const ojo = new IntersectionObserver(es => es.forEach(e => {
+  e.target.classList.toggle('activo', e.isIntersecting);
+  if (e.isIntersecting) escena(versos.indexOf(e.target));
+}), { rootMargin: '-45% 0px -45% 0px' });
+versos.forEach(v => ojo.observe(v)); escena(0);
+
+// Sala de videos: nada se descarga hasta que alguien pulsa.
+const pantalla = $('.pantalla'), cine = $('.cine'), grande = cine.querySelector('video');
+document.querySelectorAll('[data-sala]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-sala]').forEach(o => o.setAttribute('aria-pressed', o === b));
+  pantalla.poster = `media/promo/${b.dataset.sala}.webp`; pantalla.src = `media/promo/${b.dataset.sala}.mp4`;
+  pantalla.play().catch(() => {});
+}));
+document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', () => {
+  pantalla.pause(); $('.hero-video').pause();
+  grande.src = `media/promo/${b.dataset.video}.mp4`; cine.showModal(); grande.play().catch(() => {});
+}));
+cine.addEventListener('close', () => { grande.pause(); grande.removeAttribute('src'); grande.load(); if (!quieto) $('.hero-video').play().catch(() => {}); });
+cine.addEventListener('click', e => { if (e.target === cine) cine.close(); });

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- Sube el ?v= al cambiar estos archivos: el navegador los guarda y mezclaría versiones -->
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=3">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fuego-games.github.io/carthus-releases/">
 <meta property="og:title" content="Carthus: táctica por turnos">
@@ -20,13 +20,15 @@
 <body>
 <nav class="barra">
   <a class="marca" href="#inicio"><img src="media/logo-nav.png?v=2" alt="Carthus, ir al inicio"></a>
+  <a href="#invasion">La invasión</a>
+  <a href="#videos">Videos</a>
   <a href="#facciones">Facciones</a>
   <a href="#batalla">La batalla</a>
   <a class="nav-dl" href="#descargar">Descargar</a>
 </nav>
 
 <header class="hero" id="inicio">
-  <video class="hero-video" autoplay muted loop playsinline poster="media/poster.jpg" aria-hidden="true"><source src="media/partida.mp4" type="video/mp4"></video>
+  <video class="hero-video" autoplay muted loop playsinline poster="media/portada.jpg" aria-hidden="true"><source src="media/portada.mp4" type="video/mp4"></video>
   <h1 class="titulo"><img src="media/logo.webp" alt="Carthus" width="962" height="612"></h1>
   <div class="tropa" aria-hidden="true">
     <img class="h" data-depth="8" src="media/pose-roncor.webp" alt="">
@@ -38,15 +40,42 @@
   </div>
   <div class="hero-pie">
     <p>La selva reclama la ciudad.<br> Cinco facciones pelean por lo que queda.</p>
+    <button type="button" class="ver" data-video="juego-es">Ver tráiler</button>
     <div class="descarga"><a class="jugar" data-dl href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-mac.zip"><span>Jugar gratis</span><small data-info>Alpha para Mac</small></a><a class="otra" href="https://github.com/Fuego-Games/carthus-releases/releases/latest/download/Carthus-windows.zip">También para Windows</a></div>
   </div>
 </header>
 
-<div class="tarjetas">
-  <a href="#facciones"><img src="media/skedii.jpg" alt=""><strong>Cinco facciones</strong><span>Elige con quién peleas</span></a>
-  <a href="#batalla"><img src="media/hud.jpg" alt=""><strong>La batalla</strong><span>Cobertura, azoteas y seis rondas</span></a>
-  <a href="#amigo"><img src="media/poster.jpg" alt=""><strong>Reta a un amigo</strong><span>Crea una sala y pasa el código</span></a>
-</div>
+<section class="invasion" id="invasion" aria-label="La invasión">
+  <div class="lienzo" aria-hidden="true">
+    <img src="media/promo/arte-bota.webp" alt="" loading="lazy" style="--x:55%">
+    <img src="media/promo/arte-acorazado-nina.webp" alt="" loading="lazy" style="--x:62%">
+    <img src="media/promo/arte-invasion.webp" alt="" loading="lazy" style="--x:50%">
+    <img src="media/promo/arte-tiroteo.webp" alt="" loading="lazy" style="--x:45%">
+    <img src="media/promo/arte-explosion.webp" alt="" loading="lazy" style="--x:40%">
+    <img src="media/promo/arte-rescate.webp" alt="" loading="lazy" style="--x:38%">
+  </div>
+  <div class="versos">
+    <div class="verso"><h3>Primero se oye el paso.</h3><p>El acero de vapor sobre los cristales.</p></div>
+    <div class="verso"><h3>El Ejército Rojo entra en la ciudad.</h3><p>Y no todos alcanzaron a salir.</p></div>
+    <div class="verso"><h3>Llegan por tierra y por aire.</h3><p>Corazas, propulsores y calderas al rojo.</p></div>
+    <div class="verso"><h3>Desde los tejados les responden.</h3><p>Cada disparo verde es Ryzin.</p></div>
+    <div class="verso"><h3>La calle estaba minada.</h3><p>La ciudad también pelea.</p></div>
+    <div class="verso"><h3>Alguien vuelve por los que quedan.</h3><p>Ahora te toca elegir bando.</p></div>
+  </div>
+</section>
+
+<section class="videos" id="videos">
+  <h2>Mira Carthus</h2>
+  <video class="pantalla" controls playsinline preload="none" poster="media/promo/juego-es.webp" src="media/promo/juego-es.mp4"></video>
+  <div class="lista">
+    <button type="button" data-sala="juego-es" aria-pressed="true"><img src="media/promo/juego-es.webp" alt="" loading="lazy"><strong>El juego</strong><span>Las cinco facciones y cómo se pelea. 1 min.</span></button>
+    <button type="button" data-sala="guerra" aria-pressed="false"><img src="media/promo/guerra.webp" alt="" loading="lazy"><strong>La invasión</strong><span>El tráiler pintado. 43 s.</span></button>
+    <button type="button" data-sala="duelo" aria-pressed="false"><img src="media/promo/duelo.webp" alt="" loading="lazy"><strong>El duelo</strong><span>Vincent contra Horah. 48 s.</span></button>
+    <button type="button" data-sala="bosque" aria-pressed="false"><img src="media/promo/bosque.webp" alt="" loading="lazy"><strong>El bosque</strong><span>Evathy no está sola. 48 s.</span></button>
+    <button type="button" data-sala="prision" aria-pressed="false"><img src="media/promo/prision.webp" alt="" loading="lazy"><strong>La fuga</strong><span>Romper la prisión. 48 s.</span></button>
+  </div>
+  <p class="idioma">La promo del juego también está <button type="button" data-video="juego-en">en inglés</button>.</p>
+</section>
 
 <section class="facciones" id="facciones" aria-label="Facciones">
   <div class="escenarios" aria-hidden="true"></div>
@@ -86,8 +115,7 @@
       <li><b>Descarga y descomprime</b> Carthus-mac.zip.</li>
       <li><b>Abre ABRIR_PRIMERO.applescript</b> y pulsa el triángulo ▶. Solo la primera vez.</li>
       <li><b>Juega.</b> Después puedes arrastrar Carthus a tu carpeta Aplicaciones.</li>
-      <li>Solo para Macs con chip Apple (M1 o posterior).</li>
-    </ol></div>
+    </ol><p class="nota">Solo para Macs con chip Apple (M1 o posterior).</p></div>
     <div><h3>En Windows</h3><ol>
       <li><b>Descarga</b> Carthus-windows.zip, haz clic derecho y elige Extraer todo.</li>
       <li><b>Abre Carthus.exe</b> dentro de esa carpeta. Déjala en un lugar tuyo, como Documentos.</li>
@@ -96,10 +124,15 @@
   </div>
 </section>
 
+<dialog class="cine" aria-label="Video">
+  <video controls playsinline preload="none"></video>
+  <form method="dialog"><button>Cerrar</button></form>
+</dialog>
+
 <footer>Carthus, un juego de Fuego Games. En desarrollo: lo que ves puede cambiar.<br>© 2026 Fuego Games. El juego, sus personajes, su arte y su historia son propiedad intelectual de Fuego Games. Todos los derechos reservados.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
